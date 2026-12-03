@@ -37,11 +37,11 @@ svg{display:block;width:100%;height:auto}#portfolioplot,#profitplot{min-height:2
 <div class="card"><div class="lbl">Kopien besser als Original</div><div id="num-better" class="number">–</div><div class="sub">Rendite nach simulierten Kosten</div></div>
 </div>
 <div class="two">
-<div class="panel"><h3>Virtuelle Gesamtrendite · lernende Gehirne</h3><div class="small">Startwert 100. Realisierte Nettoergebnisse werden zeitlich nach Abschluss verbucht. Alle zu diesem Zeitpunkt bereits aufgenommenen Gehirne erhalten den gleichen rechnerischen Anteil; neue Gehirne verändern den bisherigen Wert nicht künstlich. Keine vollständige Kapital-/Margin-Simulation: offene Positionen und Kapitalbindung fehlen.</div><div id="portfolioplot" style="margin-top:12px"></div></div>
-<div class="panel"><h3>Anteil profitabler Gehirne · lernend</h3><div class="small">Anteil der Gehirne mit positivem kumuliertem Nettoergebnis seit ihrem eigenen Forward-Start. Berücksichtigt werden ausschließlich Gehirne mit mindestens einem abgeschlossenen Trade; der Anteil kann stark schwanken, wenn erst wenige aktiv gehandelt haben.</div><div id="profitplot" style="margin-top:12px"></div></div>
+<div class="panel"><h3>Virtuelle Gesamtrendite · lernende Gehirne</h3><div class="small">Startwert 100. Realisierte Nettoergebnisse werden zeitlich nach Abschluss verbucht. Nur Gehirne mit mindestens einem bis dahin abgeschlossenen Trade werden in der rechnerischen Gewichtung berücksichtigt; neue Gehirne ohne Abschlüsse verändern den Wert nicht künstlich. Keine vollständige Kapital-/Margin-Simulation: offene Positionen und Kapitalbindung fehlen.</div><div id="portfolioplot" style="margin-top:12px"></div></div>
+<div class="panel"><h3>Anteil profitabler Gehirne · lernend</h3><div class="small">Anteil der Gehirne mit positivem kumuliertem Nettoergebnis seit ihrem eigenen Forward-Start. Für die Erfolgsquote zählen nur Gehirne mit mindestens einem abgeschlossenen Trade und einer Nettobilanz ungleich 0 %. Gehirne ohne Trades und exakt neutrale Ergebnisse bleiben aus dem Nenner ausgeschlossen.</div><div id="profitplot" style="margin-top:12px"></div></div>
 </div>
 <div class="small" style="margin-top:9px">Beide Kurven beruhen ausschließlich auf vollständig protokollierten lernenden Einzeltrades. Der Statusvergleich mit eingefrorenen Gehirnen bleibt in der Tabelle verfügbar. Frozen-Verlaufskurven folgen erst bei vollständigen Einzeltrade-Logs aller Gruppen. Gebühren nur soweit im jeweiligen net_bp enthalten.</div>
-<div class="sectionhead"><h2>Alle Kandidatenpaare</h2><div class="controls"><input id="search" placeholder="Gehirn-ID oder Modellfamilie"><select id="filter"><option value="all">Alle Gehirne</option><option value="active">Mit Paper-Trades</option><option value="better">Lernend besser</option><option value="worse">Eingefroren besser</option><option value="updating">Mit Lern-Updates</option><option value="existing">Bisherige 30 Paare</option><option value="research20">Neue Forschung 20 Paare</option><option value="research05_10">Abschnitt 005 · 10 Paare</option><option value="research06_10">Abschnitt 006 · erste 10 Paare</option><option value="research06_23">Abschnitt 006 · weitere 23 Paare</option><option value="research07_44">Abschnitt 007 · 44 Paare</option><option value="research08_17">Abschnitt 008 · 17 Paare</option><option value="research09_26">Abschnitt 009 · 26 Paare</option><option value="research10_30">Abschnitt 010 · 30 Paare</option><option value="research11_23">Abschnitt 011 · 23 Paare</option><option value="research12_32">Abschnitt 012 · 32 Paare</option><option value="research13_30">Abschnitt 013 · 30 Paare</option><option value="research14_26">Abschnitt 014 · 26 Paare</option><option value="research15_30">Abschnitt 015 · 30 Paare</option><option value="research16_31">Abschnitt 016 · 31 Paare</option></select></div></div>
+<div class="sectionhead"><h2>Alle Kandidatenpaare</h2><div class="controls"><input id="search" placeholder="Gehirn-ID oder Modellfamilie"><select id="filter"><option value="active" selected>Mit Paper-Trades (Standard)</option><option value="all">Alle Gehirne (auch ohne Trades)</option><option value="better">Lernend besser</option><option value="worse">Eingefroren besser</option><option value="updating">Mit Lern-Updates</option><option value="existing">Bisherige 30 Paare</option><option value="research20">Neue Forschung 20 Paare</option><option value="research05_10">Abschnitt 005 · 10 Paare</option><option value="research06_10">Abschnitt 006 · erste 10 Paare</option><option value="research06_23">Abschnitt 006 · weitere 23 Paare</option><option value="research07_44">Abschnitt 007 · 44 Paare</option><option value="research08_17">Abschnitt 008 · 17 Paare</option><option value="research09_26">Abschnitt 009 · 26 Paare</option><option value="research10_30">Abschnitt 010 · 30 Paare</option><option value="research11_23">Abschnitt 011 · 23 Paare</option><option value="research12_32">Abschnitt 012 · 32 Paare</option><option value="research13_30">Abschnitt 013 · 30 Paare</option><option value="research14_26">Abschnitt 014 · 26 Paare</option><option value="research15_30">Abschnitt 015 · 30 Paare</option><option value="research16_31">Abschnitt 016 · 31 Paare</option></select></div></div>
 <div class="tablewrap"><table><thead><tr><th data-sort="cohort">Gruppe</th><th data-sort="key">Gehirn</th><th data-sort="family">Modellfamilie</th><th data-sort="adaptive_net_pct">Lernend %</th><th data-sort="frozen_net_pct">Eingefroren %</th><th data-sort="difference_pp">Differenz pp</th><th data-sort="adaptive_trades">Lern-Trades</th><th data-sort="frozen_trades">Frozen-Trades</th><th data-sort="online_updates">SGD-Updates</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="detail" class="panel"><h3>Kandidatendetails</h3><div class="small">Klicke auf eine Zeile, um einzelne Gehirne und ihre abgeschlossenen Trades zu vergleichen.</div></div>
 <div class="sectionhead"><h2>Datenquellen und Methodik</h2></div>
@@ -84,25 +84,30 @@ function researchSeries(trades,pairs){
    events.get(exit).push({key,net});valid++;
  }
  const times=[...events.keys()].sort((a,b)=>a-b);
- const timeline=[];let index=100;let winners=0,participating=0;
+ const timeline=[];let index=100;let winners=0,losers=0,participating=0;
  for(const ts of times){
-   const active=[...membership.values()].filter(m=>m.start<=ts).length;
    const tx=events.get(ts);let netSum=0;
    for(const t of tx){
      netSum+=t.net;
      const m=membership.get(t.key);
      const wasWinner=m.trades>0&&m.capital>1+1e-10;
+     const wasLoser=m.trades>0&&m.capital<1-1e-10;
      if(m.trades===0)participating++;
      m.capital*=1+t.net;
      m.trades++;
      const isWinner=m.capital>1+1e-10;
+     const isLoser=m.capital<1-1e-10;
      if(!wasWinner&&isWinner)winners++;
      else if(wasWinner&&!isWinner)winners--;
+     if(!wasLoser&&isLoser)losers++;
+     else if(wasLoser&&!isLoser)losers--;
    }
    // Gleichgewichtete zugewiesene Kapitalanteile zum jeweiligen Exit-Zeitpunkt.
    // Kein Einsatz von neu hinzugefuegtem Kapital und kein Portfolio-Rebalancing modelliert.
+   const active=participating;  // Nur Gehirne mit mindestens einem abgeschlossenen Trade.
+   const assessed=winners+losers;  // Exakt neutrale Ergebnisse zaehlen weder als Gewinner noch als Verlierer.
    if(active>0)index*=Math.max(0,1+netSum/active);
-   timeline.push({t:ts,index,share:participating?100*winners/participating:null,active,participating,winners});
+   timeline.push({t:ts,index,share:assessed?100*winners/assessed:null,active,participating,winners,losers,neutral:participating-assessed,assessed});
  }
  return {timeline,valid,declared:Number(state?.adaptive?.adaptive_trades),members:membership.size};
 }
@@ -134,11 +139,11 @@ function drawResearchCharts(data){
  if(!latest){$('portfolioplot').innerHTML='<div class="empty">Noch keine abgeschlossenen Trades.</div>';$('profitplot').innerHTML='<div class="empty">Noch keine abgeschlossenen Trades.</div>';return}
  const quality=s.valid===s.declared?'Einzeltrade-Zahl stimmt mit Gruppenstatus überein.':`ACHTUNG: ${s.valid} gültige Trades gegenüber ${s.declared} laut Status – Kurven können unvollständig sein.`;
  const change=latest.index-100;
- $('portfolioplot').innerHTML=`<div class="detailnums" style="margin-bottom:10px"><div class="detailnum"><div class="name">Modellindex</div><div class="val ${cls(change)}">${n(latest.index,3)}</div></div><div class="detailnum"><div class="name">Rechnerische Veränderung</div><div class="val ${cls(change)}">${change>0?'+':''}${n(change,3)} %</div></div><div class="detailnum"><div class="name">Aktive Gehirne am letzten Ereignis</div><div class="val">${latest.active}</div></div><div class="detailnum"><div class="name">Trades / Zeitpunkte</div><div class="val">${s.valid} / ${t.length}</div></div></div>`+
- researchLineChart(t,'index',{baseline:100,pad:.02,decimals:2,color:'#4ed3bd',label:'Realisierter, zeitlich gleichgewichteter Modellindex'})+`<div class="small">${esc(quality)} Dieses Research-Modell unterstellt gleiche Kapitalanteile für alle bereits aufgenommenen Gehirne, ohne Kapitalbindung oder offene Verluste abzubilden. Kein echter Depotverlauf.</div>`;
- $('profitplot').innerHTML=`<div class="detailnums" style="margin-bottom:10px"><div class="detailnum"><div class="name">Profitabler Anteil</div><div class="val ${latest.share>50?'good':latest.share<50?'bad':'muted'}">${n(latest.share,1)} %</div></div><div class="detailnum"><div class="name">Gehirne im Plus</div><div class="val">${latest.winners}</div></div><div class="detailnum"><div class="name">Gehirne mit Trades</div><div class="val">${latest.participating}</div></div><div class="detailnum"><div class="name">Alle überwachten Gehirne</div><div class="val">${s.members}</div></div></div>`+
+ $('portfolioplot').innerHTML=`<div class="detailnums" style="margin-bottom:10px"><div class="detailnum"><div class="name">Modellindex</div><div class="val ${cls(change)}">${n(latest.index,3)}</div></div><div class="detailnum"><div class="name">Rechnerische Veränderung</div><div class="val ${cls(change)}">${change>0?'+':''}${n(change,3)} %</div></div><div class="detailnum"><div class="name">Gehirne mit Trades am letzten Ereignis</div><div class="val">${latest.active}</div></div><div class="detailnum"><div class="name">Trades / Zeitpunkte</div><div class="val">${s.valid} / ${t.length}</div></div></div>`+
+ researchLineChart(t,'index',{baseline:100,pad:.02,decimals:2,color:'#4ed3bd',label:'Realisierter, zeitlich gleichgewichteter Modellindex'})+`<div class="small">${esc(quality)} Dieses Research-Modell verteilt gleiche rechnerische Kapitalanteile ausschließlich auf Gehirne, die bis zum jeweiligen Ereignis mindestens einen Trade abgeschlossen haben, ohne Kapitalbindung oder offene Verluste abzubilden. Kein echter Depotverlauf.</div>`;
+ $('profitplot').innerHTML=`<div class="detailnums" style="margin-bottom:10px"><div class="detailnum"><div class="name">Profitabler Anteil</div><div class="val ${latest.share>50?'good':latest.share<50?'bad':'muted'}">${n(latest.share,1)} %</div></div><div class="detailnum"><div class="name">Gehirne im Plus</div><div class="val">${latest.winners}</div></div><div class="detailnum"><div class="name">Gewertete Gehirne (+/−)</div><div class="val">${latest.assessed}</div></div><div class="detailnum"><div class="name">Neutral / ohne Trades</div><div class="val">${latest.neutral} / ${s.members-latest.participating}</div></div></div>`+
  researchLineChart(t,'share',{baseline:0,pad:2,zeroFloor:true,hundredCeiling:true,decimals:0,color:'#8d9dff',label:'Anteil profitabler Gehirne seit jeweiligem Forward-Start'})+
- '<div class="small">Nenner: nur Gehirne mit mindestens einem abgeschlossenen Trade. Gleichzeitige Abschlüsse werden zu einem Zeitpunkt zusammengefasst; jedes Gehirn wird nur einmal gezählt.</div>';
+ '<div class="small">Erfolgsquote = Gewinner / (Gewinner + Verlierer). Ausgeschlossen: Gehirne mit 0 Trades und Gehirne mit exakt neutraler kumulierter Nettobilanz. Gleichzeitige Abschlüsse werden zusammengefasst.</div>';
 }
 
 function comparisonChart(rows){
