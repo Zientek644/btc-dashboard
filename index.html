@@ -38,7 +38,7 @@ svg{display:block;width:100%;height:auto}#netchart{min-height:230px}#curve{min-h
 </div>
 <div class="two">
 <div class="panel"><h3>Rendite nach Gehirnpaar</h3><div class="legend"><span><i class="key a"></i>Weiterlernend</span><span><i class="key b"></i>Eingefroren</span></div><div class="small">Historische Auswahlrenditen werden hier nicht angezeigt.</div><div id="barplot" class="barbox"></div></div>
-<div class="panel"><h3>Vereinfachte Equity · ursprüngliche 30 Paare</h3><div class="legend"><span><i class="key a"></i>Weiterlernend</span><span><i class="key b"></i>Eingefroren</span></div><div class="small">Nur die ursprüngliche 30er-Gruppe (für weitere Gruppen fehlen Frozen-Einzeltrades) · Startwert 100 · kein Hebel · pro gleichem Ausstiegszeitpunkt wird der Durchschnitt der Netto-Basispunkte aller dort geschlossenen Trades verwendet. So lässt sich die Gesamtrichtung besser erkennen; offene Positionen und exakte Kapitalgewichtungen sind nicht enthalten.</div><div id="curveplot"></div></div>
+<div class="panel"><h3>Gesamtvergleich · alle aktiven Gehirnpaare</h3><div class="legend"><span><i class="key a"></i>Weiterlernend</span><span><i class="key b"></i>Eingefroren</span></div><div class="small">Gleichgewichteter Mittelwert der seit ihrem jeweiligen Forward-Start realisierten Netto-% je Gehirnpaar mit mindestens einem abgeschlossenen Trade. Beide Varianten werden paarweise verglichen. Kein echtes Portfolio, keine durchgängige Zeitkurve; unterschiedliche Startzeitpunkte und Handelsaktivitäten beachten.</div><div id="curveplot"></div></div>
 </div>
 <div class="sectionhead"><h2>Alle Kandidatenpaare</h2><div class="controls"><input id="search" placeholder="Gehirn-ID oder Modellfamilie"><select id="filter"><option value="all">Alle Gehirne</option><option value="active">Mit Paper-Trades</option><option value="better">Lernend besser</option><option value="worse">Eingefroren besser</option><option value="updating">Mit Lern-Updates</option><option value="existing">Bisherige 30 Paare</option><option value="research20">Neue Forschung 20 Paare</option><option value="research05_10">Abschnitt 005 · 10 Paare</option><option value="research06_10">Abschnitt 006 · erste 10 Paare</option><option value="research06_23">Abschnitt 006 · weitere 23 Paare</option><option value="research07_44">Abschnitt 007 · 44 Paare</option><option value="research08_17">Abschnitt 008 · 17 Paare</option><option value="research09_26">Abschnitt 009 · 26 Paare</option><option value="research10_30">Abschnitt 010 · 30 Paare</option><option value="research11_23">Abschnitt 011 · 23 Paare</option><option value="research12_32">Abschnitt 012 · 32 Paare</option><option value="research13_30">Abschnitt 013 · 30 Paare</option><option value="research14_26">Abschnitt 014 · 26 Paare</option><option value="research15_30">Abschnitt 015 · 30 Paare</option><option value="research16_31">Abschnitt 016 · 31 Paare</option></select></div></div>
 <div class="tablewrap"><table><thead><tr><th data-sort="cohort">Gruppe</th><th data-sort="key">Gehirn</th><th data-sort="family">Modellfamilie</th><th data-sort="adaptive_net_pct">Lernend %</th><th data-sort="frozen_net_pct">Eingefroren %</th><th data-sort="difference_pp">Differenz pp</th><th data-sort="adaptive_trades">Lern-Trades</th><th data-sort="frozen_trades">Frozen-Trades</th><th data-sort="online_updates">SGD-Updates</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -60,6 +60,53 @@ if(!rows.length){$('barplot').innerHTML='<div class="empty">Noch keine Vergleich
 const ranked=[...rows].sort((a,b)=>(Number(b.adaptive_net_pct)||0)-(Number(a.adaptive_net_pct)||0));
 const mx=Math.max(1,...ranked.map(x=>Math.max(Math.abs(x.adaptive_net_pct||0),Math.abs(x.frozen_net_pct||0))));
 $('barplot').innerHTML=ranked.map(r=>{const key=r.section+'/'+r.agent_id;return `<div class="bars"><span>${esc(key)}</span><div><div class="track" style="margin-bottom:3px"><div class="fill a" style="width:${Math.min(100,Math.abs(Number(r.adaptive_net_pct)||0)/mx*100)}%"></div></div><div class="track"><div class="fill b" style="width:${Math.min(100,Math.abs(Number(r.frozen_net_pct)||0)/mx*100)}%"></div></div></div><span class="${cls(r.adaptive_net_pct)}">${esc(p(r.adaptive_net_pct))}</span></div>`}).join('');
+}
+function comparisonChart(rows){
+ // Only pairs with at least one closed trade and both finite numeric results.
+ // Equal weight per pair; percentages come directly from the paired observer statuses.
+ const valid=rows.filter(r=>
+   (Number(r.adaptive_trades)>0||Number(r.frozen_trades)>0) &&
+   r.adaptive_net_pct!==null && r.adaptive_net_pct!==undefined &&
+   r.frozen_net_pct!==null && r.frozen_net_pct!==undefined &&
+   Number.isFinite(Number(r.adaptive_net_pct)) && Number.isFinite(Number(r.frozen_net_pct)));
+ if(!valid.length)return '<div class="empty">Noch keine vergleichbaren abgeschlossenen Trades vorhanden.</div>';
+ const mean=(ls,k)=>ls.reduce((sum,r)=>sum+Number(r[k]),0)/ls.length;
+ const mA=mean(valid,'adaptive_net_pct'),mF=mean(valid,'frozen_net_pct');
+ const diff=mA-mF;
+ const winsA=valid.filter(r=>Number(r.adaptive_net_pct)-Number(r.frozen_net_pct)>0.005).length;
+ const winsF=valid.filter(r=>Number(r.frozen_net_pct)-Number(r.adaptive_net_pct)>0.005).length;
+ const ties=valid.length-winsA-winsF;
+ // Zero-centered comparative bars: this is NOT compounding or portfolio equity.
+ const width=690,height=172,left=150,right=80,axisX=left+(width-left-right)/2;
+ const maxAbs=Math.max(.1,Math.abs(mA),Math.abs(mF))*1.18;
+ const dx=(width-left-right)/2/maxAbs;
+ const bar=(val,y,color)=>{
+   const x0=axisX+(val<0?val*dx:0);
+   return `<rect x="${x0.toFixed(2)}" y="${y}" width="${Math.max(1,Math.abs(val*dx)).toFixed(2)}" height="25" rx="4" fill="${color}"/>`;
+ };
+ const valText=v=>(v>0?'+':'')+n(v)+' %';
+ const diffText=(diff>0?'+':'')+n(diff)+' pp';
+ const groupRows=new Map();
+ valid.forEach(r=>{const key=String(r.cohort||'unbekannt');if(!groupRows.has(key))groupRows.set(key,[]);groupRows.get(key).push(r)});
+ const groups=[...groupRows.entries()].map(([key,ls])=>({key,ls,a:mean(ls,'adaptive_net_pct'),f:mean(ls,'frozen_net_pct')}));
+ groups.sort((a,b)=>a.key.localeCompare(b.key));
+ const cohortLabel=k=>({existing:'Bisherige 30',research20:'Forschung 001–004',research05_10:'Abschnitt 005',research06_10:'006 (10)',research06_23:'006 (23)',research07_44:'007',research08_17:'008',research09_26:'009',research10_30:'010',research11_23:'011',research12_32:'012',research13_30:'013',research14_26:'014',research15_30:'015',research16_31:'016'})[k]||k;
+ return `<div style="padding-top:12px">
+ <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Vergleich der mittleren Nettoergebnisse je Gehirnpaar">
+ <line x1="${axisX}" y1="20" x2="${axisX}" y2="125" stroke="#506079" stroke-dasharray="4 4"/>
+ <text x="8" y="61" fill="#d5e0ed" font-size="14">Weiterlernend</text>
+ <text x="8" y="109" fill="#d5e0ed" font-size="14">Eingefroren</text>
+ ${bar(mA,39,'#4ed3bd')}${bar(mF,87,'#8d9dff')}
+ <text x="${width-right+10}" y="57" fill="#4ed3bd" font-size="14">${valText(mA)}</text>
+ <text x="${width-right+10}" y="105" fill="#8d9dff" font-size="14">${valText(mF)}</text>
+ <text x="${axisX}" y="148" text-anchor="middle" fill="#9cabc0" font-size="11">0 %</text>
+ </svg>
+ <div class="small" style="margin-bottom:9px">${valid.length} vergleichbare Gehirnpaare · Differenz lernend minus eingefroren: <b class="${cls(diff)}">${diffText}</b> · Lernend besser: ${winsA} · Eingefroren besser: ${winsF} · praktisch gleich (±0,005 pp): ${ties}</div>
+ <details><summary style="cursor:pointer;color:#c4d2e6">Vergleich nach Forschungsgruppe anzeigen</summary><div style="overflow:auto;margin-top:8px"><table><thead><tr><th>Gruppe</th><th>Paare</th><th>Lernend Ø</th><th>Frozen Ø</th><th>Differenz</th></tr></thead><tbody>
+ ${groups.map(g=>`<tr><td>${esc(cohortLabel(g.key))}</td><td>${g.ls.length}</td><td>${valText(g.a)}</td><td>${valText(g.f)}</td><td class="${cls(g.a-g.f)}">${(g.a-g.f>0?'+':'')+n(g.a-g.f)} pp</td></tr>`).join('')}
+ </tbody></table></div></details>
+ <div class="small" style="margin-top:10px">Nicht enthalten: offene Positionen, echte Kapitalallokation, Drawdowns und Zeitgewichtung. Die Werte sind ein deskriptiver Paardurchschnitt, kein investierbarer Gewinn.</div>
+ </div>`;
 }
 function equityEvents(trades){
 const grouped=new Map();
@@ -108,7 +155,7 @@ $('asof').textContent='Letzter gespeicherter Kerzenstand: '+humanDate(as.last_cl
 const ages=[data.age_adaptive_min,data.age_frozen_min,data.age_research_min,data.age_research05_10_min,data.age_research06_10_min,data.age_research06_23_min,data.age_research07_44_min,data.age_research08_17_min,data.age_research09_26_min,data.age_research10_30_min,data.age_research11_23_min,data.age_research12_32_min,data.age_research13_30_min,data.age_research14_26_min,data.age_research15_30_min,data.age_research16_31_min].filter(v=>Number.isFinite(v));const stale=ages.some(v=>v>50);$('indicator').className='dot '+(stale?'danger':'ok');$('heartbeat').textContent=stale?'Daten möglicherweise veraltet':'GitHub-Daten verfügbar';
 $('notice').textContent=stale?'Achtung: Mindestens ein Beobachter hat seit über 50 Minuten keine neu verarbeitete Kerze gespeichert. Bitte CMD-Fenster und Datenabruf kontrollieren.':'Öffentliche Anzeige · Nur simulierte Trades. Der faire Paarvergleich beginnt ab '+humanDate(as.forward_start_utc)+'; frühere Backtest-Renditen sind ausgeschlossen.';
 $('sources').innerHTML=`<div><b>Gemeinsamer Vergleichsstart:</b> ${esc(humanDate(as.forward_start_utc))}</div><div><b>Lernender Beobachter:</b> Kerze ${esc(humanDate(as.last_closed_candle_open_utc))}</div><div><b>Eingefrorener Beobachter:</b> Kerze ${esc(humanDate(fs.last_closed_candle_open_utc))}</div><div><b>Neue Forschung 20:</b> ${esc(humanDate(data.research?.last_closed_candle_open_utc))}</div><div><b>Abschnitt 005:</b> ${esc(humanDate(data.research05_10?.last_closed_candle_open_utc))}</div><div><b>Abschnitt 006, erste 10:</b> ${esc(humanDate(data.research06_10?.last_closed_candle_open_utc))}</div><div><b>Abschnitt 006, weitere 23:</b> ${esc(humanDate(data.research06_23?.last_closed_candle_open_utc))}</div><div><b>Abschnitt 007, 44 Paare:</b> ${esc(humanDate(data.research07_44?.last_closed_candle_open_utc))}</div><div><b>Abschnitt 008, 17 Paare:</b> ${esc(humanDate(data.research08_17?.last_closed_candle_open_utc))}</div><div><b>Abschnitt 009, 26 Paare:</b> ${esc(humanDate(data.research09_26?.last_closed_candle_open_utc))}</div><div><b>Abschnitt 010, 30 Paare:</b> ${esc(humanDate(data.research10_30?.last_closed_candle_open_utc))}</div><div><b>Abschnitt 011, 23 Paare:</b> ${esc(humanDate(data.research11_23?.last_closed_candle_open_utc))}</div><div><b>Abschnitt 012, 32 Paare:</b> ${esc(humanDate(data.research12_32?.last_closed_candle_open_utc))}</div><div><b>Abschnitt 013, 30 Paare:</b> ${esc(humanDate(data.research13_30?.last_closed_candle_open_utc))}</div><div><b>Abschnitt 014, 26 Paare:</b> ${esc(humanDate(data.research14_26?.last_closed_candle_open_utc))}</div><div><b>Abschnitt 015, 30 Paare:</b> ${esc(humanDate(data.research15_30?.last_closed_candle_open_utc))}</div><div><b>Abschnitt 016, 31 Paare:</b> ${esc(humanDate(data.research16_31?.last_closed_candle_open_utc))}</div><div class="splitline"></div><div class="small">Die Vergleichspaare werden innerhalb jeder Forschungsgruppe ab ihrem eigenen Forward-Start ausgewertet. Gruppen mit unterschiedlichen Startzeiten dürfen nicht direkt als identische Testzeiträume verglichen werden. Der einzelne Frozen-Beobachter hat einen eigenen, eventuell früheren Beobachtungsstart. Renditen sind Einzelmodell-Simulationen, kein investierbares Portfolio. Handelsgebühren/Slippage hängen von den Einstellungen der Beobachter ab. Veränderungen und Trade-Differenzen sind noch kein Nachweis einer verallgemeinerbaren Prognosefähigkeit.</div>`;
-graph(pairs);$('curveplot').innerHTML=equityChart((data.adaptive_trades||[]).filter(t=>(t.cohort||'existing')==='existing'),(data.frozen_trades||[]).filter(t=>(t.cohort||'existing')==='existing'));table();details();
+graph(pairs);$('curveplot').innerHTML=comparisonChart(pairs);table();details();
 }
 async function update(){try{const response=await fetch('data/forward.json?ts='+Date.now(),{cache:'no-store'});const data=await response.json();if(!response.ok)throw Error(data.error||'Unbekannter Fehler');draw(data);$('heartbeat').title='Letzte Dashboard-Abfrage: '+new Date().toLocaleTimeString('de-DE');}catch(err){$('indicator').className='dot danger';$('heartbeat').textContent='Daten noch nicht verfügbar';$('notice').textContent='Hinweis: '+err.message+' · Die Beobachter arbeiten unabhängig vom Dashboard weiter.';}}
 $('reload').onclick=update;$('search').oninput=table;$('filter').onchange=table;document.querySelectorAll('th[data-sort]').forEach(t=>t.onclick=()=>{const k=t.dataset.sort;if(sortKey===k)sortAsc=!sortAsc;else{sortKey=k;sortAsc=false}table()});update();setInterval(update,30000);
